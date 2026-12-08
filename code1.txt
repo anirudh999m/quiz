@@ -1,0 +1,602 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FolioStudy — Dark Quiz Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#171716',
+        'on-primary': '#F2EBDD',
+        'surface': '#F2EBDD',
+        'surface-sidebar': '#E8E0CE',
+        'surface-elevated': '#F7F2E7',
+        'on-surface': '#171716',
+        'on-surface-secondary': '#34332D',
+        'on-surface-muted': '#625C4C',
+        'accent': '#9C8B67',
+        'on-accent': '#171716',
+        'sand': '#C9B78D',
+        'on-sand': '#171716',
+        'outline': '#625C4C',
+        'outline-variant': '#9C8B67',
+        'success': '#2E5A36',
+        'on-success': '#F2EBDD',
+        'error': '#8C2F2B',
+        'on-error': '#F2EBDD',
+        'dark-canvas': '#171716',
+        'dark-elevated': '#34332D',
+        'dark-on-surface': '#F2EBDD',
+        'dark-success': '#82C091',
+        'dark-error': '#E08B7F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'stroke-draw': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'stroke-draw': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'stroke-draw': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes tabSlideIn {
+      from { opacity: 0; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .tab-panel-enter {
+      animation: tabSlideIn 220ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    @keyframes subtleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .shake-wrong {
+      animation: subtleShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1;
+    }
+
+    @keyframes heartPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .heart-pulse {
+      animation: heartPulse 360ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+
+    @keyframes checkStrokeDraw {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .check-draw-path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 0;
+    }
+    .is-newly-selected .check-draw-path {
+      animation: checkStrokeDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawerSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .drawer-slide-up {
+      animation: drawerSlideUp 220ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    @keyframes darkSourcePulse {
+      0% { background-color: rgba(156, 139, 103, 0.22); box-shadow: 0 0 0 0 rgba(201, 183, 141, 0.45); }
+      45% { background-color: rgba(156, 139, 103, 0.48); box-shadow: 0 0 0 6px rgba(201, 183, 141, 0.16); }
+      100% { background-color: rgba(156, 139, 103, 0.22); box-shadow: 0 0 0 0 rgba(201, 183, 141, 0); }
+    }
+    .dark-source-pulse {
+      animation: darkSourcePulse 1.4s cubic-bezier(0.2, 0, 0, 1) 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-panel-enter,
+      .shake-wrong,
+      .heart-pulse,
+      .is-newly-selected .check-draw-path,
+      .drawer-slide-up,
+      .dark-source-pulse {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-dark-canvas text-dark-on-surface font-body antialiased selection:bg-accent/40 selection:text-dark-on-surface">
+
+  <div class="min-h-[1024px] flex flex-col bg-dark-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Multi-Tab Navigation Bar -->
+    <header class="h-14 shrink-0 px-gutter-xl border-b border-outline/35 flex items-center justify-between gap-gutter-md bg-dark-canvas">
+      <!-- Left: Brand + Open Tabs -->
+      <div class="flex items-center gap-gutter-lg min-w-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <svg class="w-4 h-4 text-sand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            <path d="M8 7h6"></path>
+          </svg>
+          <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">FolioStudy</span>
+        </div>
+
+        <!-- Multi-Tab Strip -->
+        <!-- COMPONENT: tabs-with-icon -->
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="min-w-0 shrink-0">
+          <nav role="tablist" aria-label="Workspace tabs" class="flex items-center gap-1">
+            <button role="tab" id="tab-studio" data-tab="studio" aria-selected="true" aria-controls="panel-studio" tabindex="0" class="studio-tab group shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-dark-elevated border-b-2 border-accent text-dark-on-surface transition-[background-color,color,border-color] duration-state-change whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-sand shrink-0 transition-transform duration-state-change group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+              <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Quiz Studio</span>
+            </button>
+
+            <button role="tab" id="tab-notes" data-tab="notes" aria-selected="false" aria-controls="panel-notes" tabindex="-1" class="studio-tab group shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded border-b-2 border-transparent text-sand/80 hover:text-dark-on-surface hover:bg-dark-elevated/60 transition-[background-color,color,border-color] duration-state-change whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-state-change group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Source Notes &amp; PDF</span>
+            </button>
+
+            <button role="tab" id="tab-mistakes" data-tab="mistakes" aria-selected="false" aria-controls="panel-mistakes" tabindex="-1" class="studio-tab group shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded border-b-2 border-transparent text-sand/80 hover:text-dark-on-surface hover:bg-dark-elevated/60 transition-[background-color,color,border-color] duration-state-change whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-state-change group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Mistake Lab &amp; Weak Spots</span>
+            </button>
+
+            <button role="tab" id="tab-personalize" data-tab="personalize" aria-selected="false" aria-controls="panel-personalize" tabindex="-1" class="studio-tab group shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded border-b-2 border-transparent text-sand/80 hover:text-dark-on-surface hover:bg-dark-elevated/60 transition-[background-color,color,border-color] duration-state-change whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-state-change group-hover:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+              </svg>
+              <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Personalize</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Right: + New Tab / Deck -->
+      <!-- COMPONENT: button-with-icon -->
+      <button id="new-tab-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="group shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-sand text-dark-canvas hover:bg-accent active:scale-[0.98] transition-[transform,background-color] duration-state-change whitespace-nowrap">
+        <svg class="w-3.5 h-3.5 transition-transform duration-state-change group-hover:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">New Tab / Deck</span>
+      </button>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- TAB 1: Quiz Studio (50/50 Split) -->
+      <section role="tabpanel" id="panel-studio" aria-labelledby="tab-studio" tabindex="0" class="tab-panel flex-1 grid grid-cols-2 divide-x divide-outline/35">
+
+        <!-- Left Column: Messy Notes / PDF Blocks -->
+        <div class="p-gutter-xl flex flex-col gap-gutter-lg bg-dark-canvas">
+          <div class="flex items-center justify-between border-b border-outline/35 pb-3 max-w-prose">
+            <div class="flex flex-col gap-1">
+              <span class="font-mono text-mono-sm text-accent uppercase" data-design-text-token="mono-sm">BIO 204 · LECTURE 04 PDF</span>
+              <!-- COMPONENT: typography-display -->
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">Oxidative Phosphorylation &amp; Inhibitors</h1>
+            </div>
+            <span class="font-mono text-mono-sm px-2.5 py-1 rounded bg-dark-elevated border border-outline/35 text-sand whitespace-nowrap shrink-0" data-design-text-token="mono-sm">3 key rules</span>
+          </div>
+
+          <article class="flex flex-col gap-gutter-md max-w-prose">
+            <div class="rounded-md border border-outline/35 bg-dark-elevated p-gutter-md flex flex-col gap-2">
+              <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">1. Proton-Pumping Complexes</span>
+              <p class="font-body text-body-lg text-sand/80 text-pretty" data-design-text-token="body-lg">
+                NADH enters at Complex I; FADH2 enters at Complex II.
+                <mark id="dark-source-q2" class="rounded-sm bg-accent/25 border-b border-accent/60 text-dark-on-surface px-1.5 py-0.5">Complexes I, III, and IV pump H+ across the inner membrane, whereas Complex II pumps zero protons</mark>
+                and hands electrons straight to ubiquinone (CoQ).
+              </p>
+            </div>
+
+            <div class="rounded-md border border-outline/35 bg-dark-elevated p-gutter-md flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">2. Messy Note: Uncouplers vs. Blockers</span>
+                <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-sand text-dark-canvas" data-design-text-token="mono-sm">Unsure</span>
+              </div>
+              <p class="font-body text-body-lg text-sand/80 text-pretty" data-design-text-token="body-lg">
+                <mark id="dark-source-q1" class="rounded-sm bg-accent/25 border-b border-accent/60 text-dark-on-surface px-1.5 py-0.5">Uncouplers (like DNP) poke proton holes in the inner membrane — O2 consumption rises while ATP synthesis drops</mark>
+                and energy is released as heat.
+              </p>
+            </div>
+
+            <div class="rounded-md border border-outline/35 bg-dark-elevated p-gutter-md flex flex-col gap-2">
+              <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">3. Complex IV Inhibition</span>
+              <p class="font-body text-body-lg text-sand/80 text-pretty" data-design-text-token="body-lg">
+                <mark id="dark-source-q3" class="rounded-sm bg-accent/25 border-b border-accent/60 text-dark-on-surface px-1.5 py-0.5">Cyanide and CO bind Complex IV, blocking O2 reduction and halting both electron flow and proton pumping</mark>.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right Column: Interactive Quiz Card Stack + Status Strip -->
+        <div class="p-gutter-xl flex flex-col items-center justify-center bg-dark-canvas">
+          <div class="w-full max-w-xl flex flex-col gap-gutter-md">
+
+            <!-- Session Status Bar: Progress, Hearts, Streak -->
+            <div class="flex items-center justify-between gap-gutter-md px-1">
+              <div class="flex-1 flex items-center gap-3">
+                <div class="flex-1 h-2 rounded-full bg-dark-elevated overflow-hidden" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+                  <div class="h-full rounded-full bg-accent transition-[width] duration-surface-enter" style="width: 50%;"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-sand/80 tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">2 / 4</span>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dark-elevated border border-outline/35">
+                  <svg id="dark-heart-icon" class="w-3.5 h-3.5 text-dark-error" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                  </svg>
+                  <span id="dark-hearts-text" class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">4/5</span>
+                </div>
+
+                <div class="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dark-elevated border border-outline/35">
+                  <svg class="w-3.5 h-3.5 text-sand transition-transform duration-state-change group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                  </svg>
+                  <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">9</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Quiz Card (#34332D with 1px #625C4C border at 35% opacity) -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="w-full rounded-md border border-outline/35 bg-dark-elevated p-gutter-xl flex flex-col gap-gutter-lg">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-sand uppercase" data-design-text-token="mono-sm">ACTIVE RECALL · STEP-BY-STEP</span>
+                <button id="dark-hint-btn" type="button" class="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sand/80 hover:text-dark-on-surface hover:bg-dark-canvas/50 transition-colors duration-state-change">
+                  <svg class="w-3.5 h-3.5 transition-transform duration-state-change group-hover:scale-110 group-hover:rotate-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path>
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                  </svg>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Hint</span>
+                </button>
+              </div>
+
+              <h2 class="font-headline text-headline-md text-dark-on-surface text-balance" data-design-text-token="headline-md">
+                How does adding an uncoupler like DNP affect mitochondrial oxygen consumption and ATP synthesis?
+              </h2>
+
+              <!-- 4 Option Rows -->
+              <div class="flex flex-col gap-2.5" role="radiogroup" aria-label="Dark quiz options">
+                <!-- Option A: Wrong Pick (Muted Terracotta/Rust) -->
+                <div role="radio" aria-checked="true" tabindex="0" data-dark-opt="0" data-component-id="card-interactive-wrong" data-component-type="card" data-component-variant="error" class="dark-opt flex items-center justify-between gap-gutter-md rounded border border-dark-error/60 bg-dark-error/15 px-gutter-md py-3 cursor-pointer transition-[transform,background-color,border-color] duration-state-change">
+                  <div class="flex items-center gap-3">
+                    <span class="d-letter w-6 h-6 rounded-full bg-dark-error text-dark-canvas flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">A</span>
+                    <span class="d-text font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Both O2 consumption and ATP synthesis decrease</span>
+                  </div>
+                  <svg class="d-icon w-4 h-4 text-dark-error shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </div>
+
+                <!-- Option B: Correct Answer -->
+                <div role="radio" aria-checked="false" tabindex="0" data-dark-opt="1" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="dark-opt group flex items-center justify-between gap-gutter-md rounded border border-outline/35 bg-dark-canvas/60 px-gutter-md py-3 cursor-pointer hover:border-accent hover:bg-dark-canvas transition-[transform,background-color,border-color] duration-state-change">
+                  <div class="flex items-center gap-3">
+                    <span class="d-letter w-6 h-6 rounded-full border border-outline/50 flex items-center justify-center font-mono text-mono-sm text-sand/80" data-design-text-token="mono-sm">B</span>
+                    <span class="d-text font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">O2 consumption increases while ATP synthesis drops</span>
+                  </div>
+                  <svg class="d-icon w-4 h-4 text-sand/80 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                  </svg>
+                </div>
+
+                <!-- Option C -->
+                <div role="radio" aria-checked="false" tabindex="0" data-dark-opt="2" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="dark-opt group flex items-center justify-between gap-gutter-md rounded border border-outline/35 bg-dark-canvas/60 px-gutter-md py-3 cursor-pointer hover:border-accent hover:bg-dark-canvas transition-[transform,background-color,border-color] duration-state-change">
+                  <div class="flex items-center gap-3">
+                    <span class="d-letter w-6 h-6 rounded-full border border-outline/50 flex items-center justify-center font-mono text-mono-sm text-sand/80" data-design-text-token="mono-sm">C</span>
+                    <span class="d-text font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">O2 consumption stops while ATP synthesis spikes</span>
+                  </div>
+                  <svg class="d-icon w-4 h-4 text-sand/80 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                  </svg>
+                </div>
+
+                <!-- Option D -->
+                <div role="radio" aria-checked="false" tabindex="0" data-dark-opt="3" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="dark-opt group flex items-center justify-between gap-gutter-md rounded border border-outline/35 bg-dark-canvas/60 px-gutter-md py-3 cursor-pointer hover:border-accent hover:bg-dark-canvas transition-[transform,background-color,border-color] duration-state-change">
+                  <div class="flex items-center gap-3">
+                    <span class="d-letter w-6 h-6 rounded-full border border-outline/50 flex items-center justify-center font-mono text-mono-sm text-sand/80" data-design-text-token="mono-sm">D</span>
+                    <span class="d-text font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Neither O2 consumption nor ATP synthesis changes</span>
+                  </div>
+                  <svg class="d-icon w-4 h-4 text-sand/80 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Dark Mistake Explanation Drawer -->
+              <div id="dark-mistake-drawer" class="drawer-slide-up rounded-md border border-dark-error/40 bg-dark-canvas/75 p-gutter-md flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-headline text-title-md text-dark-error" data-design-text-token="title-md">Step-by-step breakdown</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-sand text-dark-canvas font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Re-queued in Session</span>
+                </div>
+
+                <p class="font-body text-body-md text-sand/80" data-design-text-token="body-md">
+                  Uncouplers dissipate the proton gradient without blocking the electron transport chain. Electrons rush faster to O2 (raising O2 use) while ATP synthase loses its proton drive.
+                </p>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded border border-dark-error/35 bg-dark-elevated p-2.5 flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-dark-error uppercase" data-design-text-token="label-sm">Your Choice</span>
+                    <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Blocker behavior (both drop)</span>
+                  </div>
+                  <div class="rounded border border-dark-success/40 bg-dark-elevated p-2.5 flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-dark-success uppercase" data-design-text-token="label-sm">Concept Rule</span>
+                    <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Uncoupler: O2 up, ATP down</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-2">
+                    <button id="dark-locate-btn" type="button" class="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline/40 bg-dark-elevated text-dark-on-surface hover:border-accent transition-colors duration-state-change whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5 text-sand group-hover:-translate-x-0.5 transition-transform duration-state-change" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                      </svg>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Locate in Notes</span>
+                    </button>
+                    <button id="dark-retry-btn" type="button" class="px-3 py-1.5 rounded border border-outline/40 bg-dark-elevated text-dark-on-surface hover:border-accent transition-colors duration-state-change whitespace-nowrap">
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Retry Similar Question</span>
+                    </button>
+                  </div>
+
+                  <button type="button" class="px-4 py-2 rounded bg-sand text-dark-canvas hover:bg-accent font-label text-label-lg transition-colors duration-state-change whitespace-nowrap">
+                    <span data-design-text-token="label-lg">Continue</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dark Right-Answer Drawer (Hidden by default) -->
+              <div id="dark-correct-drawer" class="hidden drawer-slide-up border-l-2 border-dark-success bg-dark-canvas/75 rounded-r px-gutter-md py-3 flex items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-label text-label-lg text-dark-success" data-design-text-token="label-lg">Correct — +1 streak</span>
+                  <span class="font-body text-body-md text-sand/80" data-design-text-token="body-md">Proton leak accelerates electron transport to O2 while bypassing ATP synthase.</span>
+                </div>
+                <button type="button" class="shrink-0 px-4 py-2 rounded bg-sand text-dark-canvas hover:bg-accent font-label text-label-lg">
+                  <span data-design-text-token="label-lg">Next Card</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Source Notes & PDF (Hidden by default) -->
+      <section role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" tabindex="0" class="hidden tab-panel flex-1 p-gutter-xl max-w-4xl mx-auto w-full flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between border-b border-outline/35 pb-4">
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-accent" data-design-text-token="mono-sm">SOURCE DOCUMENT · 12 PAGES</span>
+            <h2 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Lecture 04 — Cellular Respiration.pdf</h2>
+          </div>
+          <span class="px-3 py-1 rounded bg-sand text-dark-canvas font-label text-label-sm" data-design-text-token="label-sm">Synced with Quiz Studio</span>
+        </div>
+        <div class="rounded-md border border-dashed border-outline/50 bg-dark-elevated/60 p-gutter-lg flex items-center justify-between">
+          <span class="font-body text-body-md text-sand/80" data-design-text-token="body-md">Drop another PDF or messy Markdown note to merge into this study tab</span>
+          <span class="px-3 py-1.5 rounded bg-dark-elevated border border-outline/40 font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Upload File</span>
+        </div>
+      </section>
+
+      <!-- TAB 3: Mistake Lab & Weak Spots (Hidden by default) -->
+      <section role="tabpanel" id="panel-mistakes" aria-labelledby="tab-mistakes" tabindex="0" class="hidden tab-panel flex-1 p-gutter-xl max-w-4xl mx-auto w-full flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between border-b border-outline/35 pb-4">
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-accent" data-design-text-token="mono-sm">MISTAKE LAB</span>
+            <h2 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">2 Re-queued Concepts</h2>
+          </div>
+          <button type="button" class="px-4 py-2 rounded bg-sand text-dark-canvas font-label text-label-lg hover:bg-accent">
+            <span data-design-text-token="label-lg">Drill Weak Spots</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="rounded-md border border-outline/35 bg-dark-elevated p-gutter-md flex flex-col gap-2">
+            <span class="font-label text-label-sm text-dark-error uppercase" data-design-text-token="label-sm">Missed Once</span>
+            <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DNP Uncoupler vs. Complex IV Blocker</h3>
+            <p class="font-body text-body-md text-sand/80" data-design-text-token="body-md">Uncouplers increase O2 use and heat; blockers halt both O2 and ATP.</p>
+          </div>
+          <div class="rounded-md border border-outline/35 bg-dark-elevated p-gutter-md flex flex-col gap-2">
+            <span class="font-label text-label-sm text-sand uppercase" data-design-text-token="label-sm">Marked Unsure</span>
+            <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Complex II Proton Pumping</h3>
+            <p class="font-body text-body-md text-sand/80" data-design-text-token="body-md">Complex II transfers FADH2 electrons without pumping H+.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Personalize (Hidden by default) -->
+      <section role="tabpanel" id="panel-personalize" aria-labelledby="tab-personalize" tabindex="0" class="hidden tab-panel flex-1 p-gutter-xl max-w-3xl mx-auto w-full flex flex-col gap-gutter-lg">
+        <div class="border-b border-outline/35 pb-4">
+          <span class="font-mono text-mono-sm text-accent" data-design-text-token="mono-sm">SESSION TUNING</span>
+          <h2 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Personalize Quiz Studio</h2>
+        </div>
+        <div class="rounded-md border border-outline/35 bg-dark-elevated p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Explanation depth</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="px-3 py-2 rounded border border-outline/40 bg-dark-canvas text-sand/80 font-label text-label-lg">Quick Intuition</button>
+              <button type="button" class="px-3 py-2 rounded bg-sand text-dark-canvas font-label text-label-lg">Step-by-Step</button>
+              <button type="button" class="px-3 py-2 rounded border border-outline/40 bg-dark-canvas text-sand/80 font-label text-label-lg">Rule / Formula First</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Pacing mode</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="px-3 py-2 rounded border border-outline/40 bg-dark-canvas text-sand/80 font-label text-label-lg">Calm Focus</button>
+              <button type="button" class="px-3 py-2 rounded bg-sand text-dark-canvas font-label text-label-lg">Exam Sprint</button>
+              <button type="button" class="px-3 py-2 rounded border border-outline/40 bg-dark-canvas text-sand/80 font-label text-label-lg">Active Recall</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.studio-tab');
+      const panels = {
+        studio: document.getElementById('panel-studio'),
+        notes: document.getElementById('panel-notes'),
+        mistakes: document.getElementById('panel-mistakes'),
+        personalize: document.getElementById('panel-personalize')
+      };
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-tab');
+          tabs.forEach(function (t) {
+            const active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            t.setAttribute('tabindex', active ? '0' : '-1');
+            t.classList.toggle('bg-dark-elevated', active);
+            t.classList.toggle('border-accent', active);
+            t.classList.toggle('text-dark-on-surface', active);
+            t.classList.toggle('border-transparent', !active);
+            t.classList.toggle('text-sand/80', !active);
+          });
+          Object.keys(panels).forEach(function (key) {
+            if (key === target) {
+              panels[key].classList.remove('hidden', 'tab-panel-enter');
+              void panels[key].offsetWidth;
+              panels[key].classList.add('tab-panel-enter');
+            } else {
+              panels[key].classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      const correctOpt = 1;
+      let hearts = 4;
+      const opts = document.querySelectorAll('.dark-opt');
+      const mistakeDrawer = document.getElementById('dark-mistake-drawer');
+      const correctDrawer = document.getElementById('dark-correct-drawer');
+      const heartIcon = document.getElementById('dark-heart-icon');
+      const heartsText = document.getElementById('dark-hearts-text');
+
+      opts.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          const idx = Number(opt.getAttribute('data-dark-opt'));
+          const isRight = idx === correctOpt;
+
+          opts.forEach(function (o) {
+            o.setAttribute('aria-checked', 'false');
+            o.classList.remove('border-dark-error/60', 'bg-dark-error/15', 'border-dark-success/60', 'bg-accent/15', 'shake-wrong', 'is-newly-selected');
+            o.classList.add('border-outline/35', 'bg-dark-canvas/60');
+            o.querySelector('.d-letter').className = 'd-letter w-6 h-6 rounded-full border border-outline/50 flex items-center justify-center font-mono text-mono-sm text-sand/80';
+            const ic = o.querySelector('.d-icon');
+            ic.className = 'd-icon w-4 h-4 text-sand/80 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change shrink-0';
+            ic.innerHTML = '<circle cx="12" cy="12" r="9" />';
+          });
+
+          opt.setAttribute('aria-checked', 'true');
+          opt.classList.remove('border-outline/35', 'bg-dark-canvas/60');
+          const letter = opt.querySelector('.d-letter');
+          const icon = opt.querySelector('.d-icon');
+
+          if (isRight) {
+            opt.classList.add('border-dark-success/60', 'bg-accent/15', 'is-newly-selected');
+            letter.className = 'd-letter w-6 h-6 rounded-full bg-sand text-dark-canvas flex items-center justify-center font-mono text-mono-sm';
+            icon.className = 'd-icon w-5 h-5 text-dark-success shrink-0';
+            icon.innerHTML = '<path class="check-draw-path" d="m5 12 5 5L20 7" style="transform-box: fill-box; transform-origin: center;" />';
+            mistakeDrawer.classList.add('hidden');
+            correctDrawer.classList.remove('hidden');
+          } else {
+            opt.classList.add('border-dark-error/60', 'bg-dark-error/15', 'shake-wrong');
+            letter.className = 'd-letter w-6 h-6 rounded-full bg-dark-error text-dark-canvas flex items-center justify-center font-mono text-mono-sm';
+            icon.className = 'd-icon w-4 h-4 text-dark-error shrink-0';
+            icon.innerHTML = '<line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />';
+            correctDrawer.classList.add('hidden');
+            mistakeDrawer.classList.remove('hidden');
+
+            if (hearts > 1) hearts -= 1;
+            heartsText.textContent = hearts + '/5';
+            heartIcon.classList.remove('heart-pulse');
+            void heartIcon.offsetWidth;
+            heartIcon.classList.add('heart-pulse');
+          }
+        });
+      });
+
+      document.getElementById('dark-locate-btn').addEventListener('click', function () {
+        const el = document.getElementById('dark-source-q1');
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.remove('dark-source-pulse');
+        void el.offsetWidth;
+        el.classList.add('dark-source-pulse');
+      });
+    })();
+  </script>
+
+
+</body></html>
